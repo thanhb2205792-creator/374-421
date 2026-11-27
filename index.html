@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Sát Hạch CNTT - Phần 12 (Câu 374-421)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #0d6efd;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-size: 22px;
+        }
+        .question-block {
+            background: #fafafa;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #0d6efd;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-label:hover {
+            background: #f1f7ff;
+            border-color: #0d6efd;
+        }
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-submit { background: #0d6efd; }
+        .btn-submit:hover { background: #0b5ed7; }
+        
+        .btn-retry-failed { 
+            background: #dc3545; 
+            display: none; 
+        }
+        .btn-retry-failed:hover { background: #bb2d3b; }
+
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #e2e3e5;
+            border: 2px solid #6c757d;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #383d41;
+        }
+        .correct-answer {
+            background: #d1e7dd !important;
+            border-color: #198754 !important;
+            font-weight: bold;
+            color: #0f5132;
+        }
+        .wrong-answer {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #842029;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BỘ CÂU HỎI ÔN THI SÁT HẠCH CNTT (CÂU 374 - 421)</h1>
+    <div id="quiz"></div>
+    
+    <div id="result" class="result-box"></div>
+
+    <div class="action-buttons">
+        <button class="btn btn-submit" id="submit-btn" onclick="checkAnswers()">Nộp bài & Xem kết quả</button>
+        <button class="btn btn-retry-failed" id="retry-btn" onclick="filterWrongQuestions()">Làm lại các câu sai</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "Internet Explorer là:",
+        a: ["Trình duyệt Web dùng để hiển thị các trang web trên Internet", "Một chuẩn mạng cục bộ", "Là phần mềm hệ thống", "Thiết bị kết nối mạng"],
+        correct: 0
+    },
+    {
+        q: "Thao tác nào sau đây được dùng để chọn nhiều đối tượng không liên tiếp nhau trong hệ điều hành Windows:",
+        a: ["Nhấn phím Shift và chọn từng đối tượng", "Nhấn phím Ctrl và chọn từng đối tượng", "Nháy chuột phải vào từng đối tượng", "Nháy chuột vào từng đối tượng"],
+        correct: 1
+    },
+    {
+        q: "Cho biết kết quả của công thức: =LEFT(\"A001\",2)=\"A\"",
+        a: ["TRUE", "A", "FALSE", "Công thức sai"],
+        correct: 2
+    },
+    {
+        q: "Trong MS PowerPoint, Ở chế độ màn hình Normal, trong Slide có biểu bảng (Table), muốn điều chỉnh một số dòng trong bảng có chiều đều nhau, ta thực hiện",
+        a: ["Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Chọn Design trong Table Tools; Chọn Distribute Rows trong nhóm Table Style Options", "Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Chọn Layout trong Table Tools; Chọn Distribute Rows trong nhóm Cell Size", "Xác định các dòng muốn điều chỉnh chiều cao đều với nhau; Nhấp chuột phải; Chọn Distribute Rows", "Tất cả đều sai"],
+        correct: 1
+    },
+    {
+        q: "Trong MS Excel, trong các dạng địa chỉ sau đây, địa chỉ nào là địa chỉ tuyệt đối tại cột, tương đối tại hàng:",
+        a: ["$B$1:$D$10", "B$1: $D$10", "$B1: $D10", "B$1: D$10"],
+        correct: 2
+    },
+    {
+        q: "Trong MS PowerPoint, chọn câu phát biểu đúng về Slide bị ẩn (Hide)",
+        a: ["Khi một Slide được đặt thuộc tính ẩn, toàn bộ nội dung của Slide đó sẽ bị mã hóa không đọc được nội dung trong Slide đó nữa", "Khi một Slide được đặt thuộc tính ẩn, sẽ không xóa bỏ được Slide đó nữa", "Khi một Slide được đặt thuộc tính ẩn, sẽ không nhìn thấy Slide đó trong chế độ trình chiếu Slide Show", "Khi một Slide được đặt thuộc tính ẩn, sẽ không nhìn thấy Slide đó nữa"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =IF(25 >= 0, SQRT(25), \"So am\")",
+        a: ["5", "So am", "Thông báo lỗi", "SQRT(25)"],
+        correct: 0
+    },
+    {
+        q: "Muốn thay đổi các thông số hệ thống trong hệ điều hành Windows như múi giờ, đơn vị tiền tệ, cách viết số, ... ta sử dụng chương trình nào trong các chương trình sau:",
+        a: ["Control Setting", "System Tools", "Control Panel", "Microsoft Paint"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức: =ROUND(PRODUCT(2,3,4)/5)",
+        a: ["5", "24", "Thông báo lỗi", "4"],
+        correct: 2
+    },
+    {
+        q: "Giả sử có 2 cửa sổ MS powerPoint đang được mở; muốn đặt 2 cửa sổ nằm ở 2 bên màn hình, thực hiện như sau",
+        a: ["Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Show windows Stacked", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Cascade windows", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Switch Windows", "Nhắp chuột phải vào thanh Taskbar phía dưới màn hình, chọn Show windows side by side"],
+        correct: 3
+    },
+    {
+        q: "Để lựa chọn các vùng không liền kề nhau trong bảng tính Excel, ta cần sử dụng chuột kết hợp với phím nào:",
+        a: ["Shift", "Ctrl và Shift", "Alt", "Ctrl"],
+        correct: 3
+    },
+    {
+        q: "Trong Excel, tại ô A2 có giá trị là dãy ký tự “TINHOC”. Tại ô B2 gõ công thức =RIGHT(A2,3) thì nhận được kết quả:",
+        a: ["TIN", "COH", "HOC", "3"],
+        correct: 2
+    },
+    {
+        q: "Trong MS PowerPoint, các thao tác để tạo liên kết Hyperlink cho đối tượng trong Slide đang mở, ta chọn đối tượng muốn tạo liên kết",
+        a: ["Chọn Tab View; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Insert; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Design; nhắp chọn Hyperlink trong nhóm Links", "Chọn Tab Data; nhắp chọn Hyperlink trong nhóm Links"],
+        correct: 1
+    },
+    {
+        q: "Trong MS Excel, cho biết kết quả của công thức sau: =ROUND(7475.47, -2)",
+        a: ["7500", "7475", "7480", "7475.5"],
+        correct: 0
+    },
+    {
+        q: "Trong MS PowerPoint, thao tác Chọn File\\Close dùng để",
+        a: ["Đóng cửa sổ hiện hành và thoát khỏi MS PowerPoint", "Thoát khỏi MS PowerPoint", "Đóng tất cả các cửa sổ của MS PowerPoint", "Đóng cửa sổ hiện hành nhưng không thoát khỏi MS PowerPoint"],
+        correct: 3
+    },
+    {
+        q: "Trong MS PowerPoint, muốn bật/tắt thước đứng và thước ngang ta chọn",
+        a: ["Tab Home; trong nhóm Show; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab Design; trong nhóm Customize; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab View; trong nhóm Show; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler", "Tab Insert; trong nhóm Slides; chọn hoặc bỏ chọn vào ô vuông trước chữ Ruler"],
+        correct: 2
+    },
+    {
+        q: "Trong bảng tính Excel, tại ô A2 có sẵn giá trị chuỗi \"Tin hoc\" , ô B2 có giá trị số 2008 . Tại ô C2 gõ vào công thức =A2+B2 thì nhận được kết quả:",
+        a: ["2008", "Tin hoc", "Tin hoc2008", "Công thức sai"],
+        correct: 3
+    },
+    {
+        q: "Cho biết kết quả của công thức: =ROUND(147.415,-1)",
+        a: ["150", "147.4", "147", "140"],
+        correct: 0
+    },
+    {
+        q: "Chọn câu phát biểu đúng về tập tin được đặt mật khẩu của MS PowerPoint (.pptx)",
+        a: ["Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nhưng không cho phép sửa đổi nội dung; Khi lưu tập tin với tên khác (Save As) thì sẽ sửa đổi được nội dung", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung nhưng không cho phép cập nhật, sửa đổi nội dung đồng nhưng khi cho thể hiện ở chế độ màn hình Slide Sorter sẽ sửa đổi được nội dung", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung của bài thuyết trình nhưng không cho phép cập nhật, sửa đổi nội dung, đồng thời cũng không cho phép lưu tập tin với tên khác (Save As)", "Một tập tin của MS PowerPoint (.pptx) được đặt mật khẩu Password to modify, thì chỉ cho phép mở và đọc nội dung nhưng không cho phép cập nhật, sửa đổi nội dung đồng thời cũng không cho phép thực hiện trình chiếu ở chế độ Slide Show"],
+        correct: 2
+    },
+    {
+        q: "Muốn chuyển một tập tin của PowerPoint (.pptx) sang .pdf ta thực hiện",
+        a: ["Tab File; chọn Share; nhắp Publish Slide; chọn PDF/XPS", "Tab View; chọn Create PDF/XPS trong mục Show", "Tab File; chọn Export; nhấp Create PDF/XPS; Nhập tên file trong mục File name; nhắp Publish", "Tab File; chọn Options; nhấp Save files in format PDF/XPS; Nhập tên file trong mục File name; nhắp nút lệnh Save"],
+        correct: 2
+    },
+    {
+        q: "Trong bảng tính MS Excel, cho biết kết quả của công thức: =MAX(3,14,ABS(- 25),5)",
+        a: ["14", "3", "25", "5"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức: =YEAR(TODAY( ))",
+        a: ["Tùy thuộc vào giá trị ngày tháng (date) của hệ thống máy tính", "1900", "2016", "11/06/2016"],
+        correct: 0
+    },
+    {
+        q: "Trong MS PowerPoint, tổ hợp phím gõ tắt nào để tạo liên kết Hyperlink cho đối tượng trong Slide đang mở, ta chọn đối tượng muốn tạo liên kết",
+        a: ["Gõ tổ hợp phím tắt Ctrl+H", "Gõ tổ hợp phím tắt Alt+L", "Gõ tổ hợp phím tắt Alt+K", "Gõ tổ hợp phím tắt Ctrl+K"],
+        correct: 3
+    },
+    {
+        q: "Chọn câu phát biểu đúng về biểu bảng (Table) ở chế độ màn hình Slide Show của MS PowerPoint",
+        a: ["Có thể ghép các ô đã được chọn thành một ô trong khi đang trình chiếu", "Có thể xóa bảng khi đang trình chiếu", "Có thể chọn thuộc tính ẩn bảng khi đang trình chiếu", "Không thể xóa dòng, xóa cột hay xóa cả bảng khi đang trình chiếu"],
+        correct: 3
+    },
+    {
+        q: "Trong bài thuyết trình của MS PowerPoint, có tất cả 15 Slide, muốn in các Slide số 2, Slide số 5, và các Slide từ 11 đến 15, thực hiện như sau",
+        a: ["Chọn Tab Home; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2,5, 11- 15", "Chọn Tab File\\Print; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2, 5, 11-15", "Chọn Tab File\\Print; trong phần Settings chọn Handouts, nhập vào số các Slide cần in vào mục Slide Layout như sau: 2, 5, 11-15", "Chọn Tab File\\Print; trong phần Settings nhập số các Slide cần in vào mục Slide như sau: 2-5, 11-15"],
+        correct: 1
+    },
+    {
+        q: "Cho biết phím chức năng dùng để chuyển qua lại các cửa sổ đang mở trong Windows:",
+        a: ["Shift + Tab", "Alt + Enter", "Alt + Tab", "Ctrl + Tab"],
+        correct: 2
+    },
+    {
+        q: "Cho dữ liệu các ô: B1=\"Toan\", B2=\"Van\", B3=\"Ngoai Ngu\", B4=\"Tin Hoc\". Cho biết kết quả của công thức: =CHOOSE(3,B1,B2,B3,B4)",
+        a: ["Tin Hoc", "Van", "Ngoai Ngu", "Toan"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =IF(4 >5, 5)",
+        a: ["5", "FALSE", "TRUE", "4"],
+        correct: 1
+    },
+    {
+        q: "Trong MS PowerPoint, chọn câu phát biểu sai",
+        a: ["Trong chế độ thể hiện màn hình Slide Sorter chỉ nhìn được tối đa 32 Slide", "Trong chế độ thể hiện màn hình Slide Sorter không thực hiện được việc tạo hiệu ứng hoạt hình (Animations) cho từng đối tượng của một Slide", "Trong chế độ thể hiện màn hình Slide Sorter để xóa Slide bằng cách nhắp chuột phải tại Slide muốn xóa, chọn Delete Slide", "Trong chế độ thể hiện màn hình Slide Sorter để xóa Slide bằng cách nhắp chọn Slide muốn xóa, gõ phím Delete trên bàn phím"],
+        correct: 0
+    },
+    {
+        q: "Trong MS Excel, để xuống dòng trong cùng một ô khi nhập dữ liệu ta gõ tổ hợp phím:",
+        a: ["Alt + Shift + Enter", "Ctrl + Shift + Enter", "Ctrl + Enter", "Alt + Enter"],
+        correct: 3
+    },
+    {
+        q: "Trong MS PowerPoint, trong Slide có biểu bảng (Table), ở chế độ màn hình Normal, muốn ghép các ô đã được chọn thành một ô, ta thực hiện",
+        a: ["Chọn các ô cần ghép lại thành một ô, nhắp chuột phải và chọn Merge Cells", "Cả hai cách (nhắp chuột phải chọn Merge Cells và vào Table Tools -> Layout -> Merge Cells) đều sai", "Cả hai cách (nhắp chuột phải chọn Merge Cells và vào Table Tools -> Layout -> Merge Cells) đều đúng", "Chọn các ô cần ghép lại thành một ô, chọn Layout trong Table Tools; Chọn Merge Cells trong nhóm lệnh Merge"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức: =INT(123.56,3)",
+        a: ["124", "123.6", "123.5", "Thông báo lỗi"],
+        correct: 3
+    },
+    {
+        q: "Khi đang ở chế độ trình chiếu (Slide Show), muốn nhìn thấy trước Slide kế tiếp ta thực hiện",
+        a: ["Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Show Presenter View", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Show Next", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn See Next Slide", "Nhắp chuột phải tại vị trí bất kỳ trên Slide; chọn Screen; chọn Show New"],
+        correct: 0
+    },
+    {
+        q: "Trong bảng tính Excel, tại ô A2 có sẵn giá trị số 10; Tại ô B2 gõ vào công thức =PRODUCT(A2,5) thì nhận được kết quả:",
+        a: ["10", "2", "50", "Trả về:"],
+        correct: 2
+    },
+    {
+        q: "Trong MS PowerPoint, nếu chọn một số trang (Slide) nào đó trong bài thuyết trình để thực hiện việc trình chiếu, ta thực hiện",
+        a: ["Chọn Tab Slide Show; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Chọn Custom Shows; Nhắp lệnh New; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Define Custom Show", "Chọn Tab View; Chọn lệnh Custom Slide trong nhóm lệnh Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Define Custom Show", "Chọn Tab View; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Custom Show", "Chọn Tab Slide Show; Chọn lệnh Custom Slide Show trong nhóm lệnh Start Slide Show; Đánh dấu chọn những Slide muốn trình chiếu trong hộp thoại Custom Show"],
+        correct: 0
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =MATCH(5,{3,5,7,8},1)",
+        a: ["3", "2", "Thông báo lỗi", "1"],
+        correct: 1
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =MID(\"Dai hoc-Can Tho\",7,LEN(\"Dai hoc\")-10)",
+        a: ["-Ca", "Thông báo lỗi", "hoc", "Tho"],
+        correct: 1
+    },
+    {
+        q: "Cho biết kết quả của công thức: =2^3 - INT(-7.78) + ROUND(-5.6, -1) + MOD(14,3)",
+        a: ["13", "12", "8", "7"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =IF(\"m\" > \"a\",\"Lon hon\", \"Nho hon\")",
+        a: ["TRUE", "FALSE", "Nho hon", "Lon hon"],
+        correct: 3
+    },
+    {
+        q: "Hệ điều hành Windows có khả năng tự động nhận biết các thiết bị phần cứng và tự động cài đặt cấu hình của các thiết bị, đây là chức năng",
+        a: ["Auto Update", "Desktop", "Plug and Play", "Windows Explorer"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức: =MATCH(5,{3,7,5,8},0)",
+        a: ["1", "Thông báo lỗi", "2", "3"],
+        correct: 3
+    },
+    {
+        q: "Chọn câu phát biểu sai về Slide Master",
+        a: ["Không thể tạo được thuộc tính hoạt hình cho các đối tượng trong Slide Master", "Dùng Slide Master tạo bản trình chiếu với kiểu dáng có tính nhất quán về hình thức định dạng", "Nơi qui định tất cả các mẫu định dạng của các Slide", "Khi thay đổi các thuộc tính của Slide Master thì các thay đổi đó sẽ có hiệu lực với các Slide trong bản trình chiếu"],
+        correct: 0
+    },
+    {
+        q: "Khi đang ở chế độ trình chiếu (Slide Show), muốn xóa Slide đang xem, ta thực hiện",
+        a: ["Nhắp chuột phải; chọn Custom Show; chọn Clear", "Tất cả sai", "Nhắp chuột phải; chọn Pointer Options; chọn Eraser", "Nhắp chuột phải; chọn Delete Slide"],
+        correct: 1
+    },
+    {
+        q: "Trong MS PowerPoint, muốn nhập dữ liệu dạng công thức toán học, ta thực hiện",
+        a: ["Chọn Tab Home; Trong nhóm lệnh Editing nhắp chọn Object; chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Insert; Trong nhóm lệnh Text nhắp chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Insert; Trong nhóm lệnh Text nhắp chọn Object; chọn Microsoft Equation 3.0 trong hộp thoại Insert Object", "Chọn Tab Home; Trong nhóm lệnh Editing nhắp chọn Microsoft Equation 3.0 trong hộp thoại Insert Object"],
+        correct: 2
+    },
+    {
+        q: "Trong bảng tính Excel, tại ô A2 có sẵn giá trị số 25, Tại ô B2 gõ vào công thức: =SQRT(A2) thì nhận được kết quả",
+        a: ["Trả về: #VALUE!", "0", "5", "Trả về: #NAME?"],
+        correct: 2
+    },
+    {
+        q: "Trong MS PowerPoint, để tạo hiệu ứng hoạt hình cho các đối tượng trên Slide",
+        a: ["Chọn đối tượng; Nhắp chuột phải; Chọn Format Shape...", "Chọn đối tượng; Transitions; Chọn kiểu hoạt hình trong nhóm Transition to This Slide", "Chọn đối tượng; Nhắp chọn Tab Animations; Chọn kiểu hoạt hình trong nhóm Animation", "Chọn đối tượng; Design Chọn kiểu hoạt hình trong nhóm Animation"],
+        correct: 2
+    },
+    {
+        q: "Cho biết kết quả của công thức sau: =IF(OR(12>10, -15<-13), \"THI A\", \"THI B\")",
+        a: ["THI B", "Thông báo lỗi", "TRUE", "THI A"],
+        correct: 3
+    },
+    {
+        q: "Chọn câu phát biểu đúng về việc tạo hiệu ứng hoạt hình (Animations) cho các đối tượng trong Slide",
+        a: ["Tạo hiệu ứng hoạt hình (Animations) nhằm nhấn mạnh hoặc gây chú ý cho người xem", "Tạo hiệu ứng hoạt hình (Animations) nhằm giúp người xem hiểu được từng bước của một tiến trình", "Tạo hiệu ứng hoạt hình (Animations) nhằm giúp bài thuyết trình trở nên sinh động hơn", "Tất cả đều đúng"],
+        correct: 3
+    }
+];
+
+let shuffledQuizData = [];
+let wrongQuestionIndexes = [];
+
+function prepareQuizData() {
+    shuffledQuizData = quizData.map((item) => {
+        let optionsWithMeta = item.a.map((optionText, index) => {
+            return { text: optionText, isCorrect: index === item.correct };
+        });
+
+        for (let i = optionsWithMeta.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optionsWithMeta[i], optionsWithMeta[j]] = [optionsWithMeta[j], optionsWithMeta[i]];
+        }
+
+        let newCorrectIndex = optionsWithMeta.findIndex(opt => opt.isCorrect);
+
+        return {
+            q: item.q,
+            a: optionsWithMeta.map(opt => opt.text),
+            correct: newCorrectIndex
+        };
+    });
+}
+
+function loadQuiz() {
+    const quizContainer = document.getElementById('quiz');
+    let output = '';
+
+    shuffledQuizData.forEach((item, qIndex) => {
+        const questionNumber = qIndex + 374; 
+        output += `
+            <div class="question-block" id="q-block-${qIndex}">
+                <div class="question-text">Câu ${questionNumber}: ${item.q}</div>
+                <div class="options">
+        `;
+        
+        item.a.forEach((option, oIndex) => {
+            const prefix = String.fromCharCode(97 + oIndex); 
+            output += `
+                <label class="option-label" id="label-${qIndex}-${oIndex}">
+                    <input type="radio" name="question${qIndex}" value="${oIndex}">
+                    ${prefix}. ${option}
+                </label>
+            `;
+        });
+
+        output += `
+                </div>
+            </div>
+        `;
+    });
+
+    quizContainer.innerHTML = output;
+}
+
+function checkAnswers() {
+    let score = 0;
+    wrongQuestionIndexes = []; 
+
+    shuffledQuizData.forEach((item, qIndex) => {
+        const block = document.getElementById(`q-block-${qIndex}`);
+        if (block.style.display === 'none') return; 
+
+        const selected = document.querySelector(`input[name="question${qIndex}"]:checked`);
+        
+        item.a.forEach((_, oIndex) => {
+            document.getElementById(`label-${qIndex}-${oIndex}`).classList.remove('correct-answer', 'wrong-answer');
+        });
+
+        document.getElementById(`label-${qIndex}-${item.correct}`).classList.add('correct-answer');
+
+        if (selected) {
+            const answerIndex = parseInt(selected.value);
+            if (answerIndex === item.correct) {
+                score++;
+            } else {
+                document.getElementById(`label-${qIndex}-${answerIndex}`).classList.add('wrong-answer');
+                wrongQuestionIndexes.push(qIndex);
+            }
+        } else {
+            wrongQuestionIndexes.push(qIndex);
+        }
+    });
+
+    const totalQuestionsInTurn = document.querySelectorAll('.question-block:not([style*="display: none"])').length;
+    const resultBox = document.getElementById('result');
+    resultBox.style.display = 'block';
+    resultBox.innerHTML = `Kết quả lượt này: Đúng ${score}/${totalQuestionsInTurn} câu!`;
+
+    const retryBtn = document.getElementById('retry-btn');
+    if (wrongQuestionIndexes.length > 0) {
+        retryBtn.style.display = 'block';
+    } else {
+        retryBtn.style.display = 'none';
+        resultBox.innerHTML += " 🎉 Tuyệt vời! Bạn đã hoàn thành chính xác tất cả các câu hỏi!";
+    }
+    
+    resultBox.scrollIntoView({ behavior: 'smooth' });
+}
+
+function filterWrongQuestions() {
+    shuffledQuizData.forEach((item, qIndex) => {
+        const block = document.getElementById(`q-block-${qIndex}`);
+        
+        if (wrongQuestionIndexes.includes(qIndex)) {
+            block.style.display = 'block';
+
+            let currentOptions = item.a.map((text, idx) => {
+                return { text: text, isCorrect: idx === item.correct };
+            });
+            for (let i = currentOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentOptions[i], currentOptions[j]] = [currentOptions[j], currentOptions[i]];
+            }
+            item.a = currentOptions.map(o => o.text);
+            item.correct = currentOptions.findIndex(o => o.isCorrect);
+
+            const optionsContainer = block.querySelector('.options');
+            let optionsHTML = '';
+            item.a.forEach((option, oIndex) => {
+                const prefix = String.fromCharCode(97 + oIndex);
+                optionsHTML += `
+                    <label class="option-label" id="label-${qIndex}-${oIndex}">
+                        <input type="radio" name="question${qIndex}" value="${oIndex}">
+                        ${prefix}. ${option}
+                    </label>
+                `;
+            });
+            optionsContainer.innerHTML = optionsHTML;
+
+        } else {
+            block.style.display = 'none';
+        }
+    });
+
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('retry-btn').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+prepareQuizData();
+loadQuiz();
+</script>
+
+</body>
+</html>
